@@ -1,0 +1,80 @@
+experiment,algorithm,n,median_seconds,metric,value
+Duplicates,Every pair,5000,0.4143620249997184,matching pairs,4
+Duplicates,Chained hash,5000,0.005263319000732736,extra rows,4
+Duplicates,Chained hash,101500,0.1397986720003246,extra rows,1000
+Registry,Valid unique,101500,,patients,100000
+Registry,Rejected,101500,,IDs,500
+Registry,Anagram flags,101500,,flags,495
+Registry,Single allergy,101500,,patients,30886
+Registry,BST height,100000,,edges,39
+BST lookup,Iterative,5000,0.014356183000018063,average seconds per lookup,2.8712366000036125e-06
+BST lookup,Recursive,5000,0.017290448000494507,average seconds per lookup,3.4580896000989016e-06
+BST sorted insertion,Iterative,5000,,height in edges,4999
+BST sorted insertion,Recursive lookup,5000,,status,RecursionError
+Triage,Circular / 2 doctors,600,,level 5 served,43
+Triage,Circular / 2 doctors,600,,level 5 mean wait,1006.3488372093024
+Triage,Circular / 2 doctors,600,,level 5 max wait,1236
+Triage,Circular / 2 doctors,600,,diversions,137
+Triage,Circular / 2 doctors,600,,departures,0
+Triage,Circular / 2 doctors,600,,promotions,0
+Triage,Circular / 1 doctor,600,,level 5 served,41
+Triage,Circular / 1 doctor,600,,level 5 mean wait,1484.0243902439024
+Triage,Circular / 1 doctor,600,,level 5 max wait,1605
+Triage,Circular / 1 doctor,600,,diversions,289
+Triage,Circular / 1 doctor,600,,departures,0
+Triage,Circular / 1 doctor,600,,promotions,0
+Triage,Deque / 2 doctors,600,,level 5 served,43
+Triage,Deque / 2 doctors,600,,level 5 mean wait,1001.9069767441861
+Triage,Deque / 2 doctors,600,,level 5 max wait,1236
+Triage,Deque / 2 doctors,600,,diversions,130
+Triage,Deque / 2 doctors,600,,departures,7
+Triage,Deque / 2 doctors,600,,promotions,1
+Union-find,QuickFind,1000,0.4347246789993733,,
+Union-find,QuickUnion,1000,0.0002680139996300568,,
+Union-find,WeightedQuickUnion,1000,0.0003369169999132282,,
+Union-find,QuickFind,2000,0.9095633970000563,,
+Union-find,QuickUnion,2000,0.0004805849994227174,,
+Union-find,WeightedQuickUnion,2000,0.000609905999226612,,
+Union-find,QuickFind,4000,1.8214385440005572,,
+Union-find,QuickUnion,4000,0.0007897180003055837,,
+Union-find,WeightedQuickUnion,4000,0.0010559370002738433,,
+Union-find,QuickFind,13333,6.136729137000657,,
+Union-find,QuickUnion,13333,0.014029936000042653,,
+Union-find,WeightedQuickUnion,13333,0.004403750999699696,,
+Outbreak,WeightedQuickUnion,13333,,mapped patients,14681
+Outbreak,WeightedQuickUnion,13333,,clusters,1642
+Outbreak,WeightedQuickUnion,13333,,largest cluster,9406
+Outbreak,WeightedQuickUnion,13333,,testing list,9408
+Outbreak,WeightedQuickUnion,13333,,first shared day,24
+Exposure by day,WeightedQuickUnion,1,,testing list,5
+Exposure by day,WeightedQuickUnion,2,,testing list,5
+Exposure by day,WeightedQuickUnion,3,,testing list,5
+Exposure by day,WeightedQuickUnion,4,,testing list,5
+Exposure by day,WeightedQuickUnion,5,,testing list,5
+Exposure by day,WeightedQuickUnion,6,,testing list,9
+Exposure by day,WeightedQuickUnion,7,,testing list,9
+Exposure by day,WeightedQuickUnion,8,,testing list,11
+Exposure by day,WeightedQuickUnion,9,,testing list,12
+Exposure by day,WeightedQuickUnion,10,,testing list,12
+Exposure by day,WeightedQuickUnion,11,,testing list,12
+Exposure by day,WeightedQuickUnion,12,,testing list,12
+Exposure by day,WeightedQuickUnion,13,,testing list,14
+Exposure by day,WeightedQuickUnion,14,,testing list,14
+Exposure by day,WeightedQuickUnion,15,,testing list,17
+Exposure by day,WeightedQuickUnion,16,,testing list,18
+Exposure by day,WeightedQuickUnion,17,,testing list,18
+Exposure by day,WeightedQuickUnion,18,,testing list,18
+Exposure by day,WeightedQuickUnion,19,,testing list,19
+Exposure by day,WeightedQuickUnion,20,,testing list,20
+Exposure by day,WeightedQuickUnion,21,,testing list,39
+Exposure by day,WeightedQuickUnion,22,,testing list,46
+Exposure by day,WeightedQuickUnion,23,,testing list,58
+Exposure by day,WeightedQuickUnion,24,,testing list,1723
+Exposure by day,WeightedQuickUnion,25,,testing list,3844
+Exposure by day,WeightedQuickUnion,26,,testing list,5369
+Exposure by day,WeightedQuickUnion,27,,testing list,6285
+Exposure by day,WeightedQuickUnion,28,,testing list,7357
+Exposure by day,WeightedQuickUnion,29,,testing list,8315
+Exposure by day,WeightedQuickUnion,30,,testing list,9408
+Visit intersection,Two pointers,8000,0.0008774269999776152,patients,159
+Visit intersection,Set,8000,0.0002828839997164323,patients,159

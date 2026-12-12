@@ -1,0 +1,96 @@
+experiment,algorithm,n,median_seconds,metric,value
+Growth,Selection,1000,0.06217850899975019,,
+Growth,Bubble,1000,0.07239999200010061,,
+Growth,Insertion,1000,0.021854392999557604,,
+Growth,Merge,1000,0.001424746999873605,,
+Growth,Quick,1000,0.0013306419996297336,,
+Growth,Comb,1000,0.0019969100003436324,,
+Growth,Counting,1000,0.00040555499981564935,,
+Growth,Radix,1000,0.0009132269997280673,,
+Growth,Bucket,1000,0.0004936459999953513,,
+Growth,Simplified Tim,1000,0.0014075110002522706,,
+Growth,Python Tim baseline,1000,8.646399965073215e-05,,
+Growth,Selection,5000,0.8251408010000887,,
+Growth,Bubble,5000,1.196106188000158,,
+Growth,Insertion,5000,0.5557715599998119,,
+Growth,Merge,5000,0.008590243000071496,,
+Growth,Quick,5000,0.007948382999529713,,
+Growth,Comb,5000,0.01271783799984405,,
+Growth,Counting,5000,0.0010318220001863665,,
+Growth,Radix,5000,0.00483742800042819,,
+Growth,Bucket,5000,0.0024250770002254285,,
+Growth,Simplified Tim,5000,0.008307865999995556,,
+Growth,Python Tim baseline,5000,0.0005295419996400597,,
+Growth,Selection,10000,3.2968902329994307,,
+Growth,Bubble,10000,4.8031477300000915,,
+Growth,Insertion,10000,2.4178043060001073,,
+Growth,Merge,10000,0.018980349999765167,,
+Growth,Quick,10000,0.01671818299928418,,
+Growth,Comb,10000,0.029889931000070646,,
+Growth,Counting,10000,0.001997301000301377,,
+Growth,Radix,10000,0.009306170999479946,,
+Growth,Bucket,10000,0.0049364129999958095,,
+Growth,Simplified Tim,10000,0.018199385000116308,,
+Growth,Python Tim baseline,10000,0.0011680940006044693,,
+Growth,Merge,50000,0.10525003200018546,,
+Growth,Quick,50000,0.09242113799973595,,
+Growth,Counting,50000,0.008889554000234057,,
+Growth,Radix,50000,0.06306725000013103,,
+Growth,Bucket,50000,0.020177164999950037,,
+Growth,Simplified Tim,50000,0.11455019899949548,,
+Growth,Python Tim baseline,50000,0.007199431000117329,,
+Growth,Merge,100000,0.23130756599948654,,
+Growth,Quick,100000,0.20149087000027066,,
+Growth,Counting,100000,0.02060094599983131,,
+Growth,Radix,100000,0.16935475199989014,,
+Growth,Bucket,100000,0.04168171200035431,,
+Growth,Simplified Tim,100000,0.2374416229995404,,
+Growth,Python Tim baseline,100000,0.015251765999892086,,
+Growth,Merge,300000,0.7731930199997805,,
+Growth,Quick,300000,0.6943235540002206,,
+Growth,Counting,300000,0.0659808600003089,,
+Growth,Radix,300000,0.618227234999722,,
+Growth,Bucket,300000,0.19173670200052584,,
+Growth,Simplified Tim,300000,0.8702357889997074,,
+Growth,Python Tim baseline,300000,0.05113556600008451,,
+ER by triage,Counting,600,0.00013985500027047237,,
+ER by triage,Merge,600,0.0016162620004251949,,
+ER by triage,Insertion,600,0.00953819900041708,,
+Patients by ID,Radix,100000,0.5748651599997174,,
+Patients by ID,Merge,100000,0.7117265819997556,,
+Patients by ID,Quick,100000,0.5992612009995355,,
+Lab by value,Bucket,300000,0.32406111399996007,,
+Lab by value,Merge,300000,1.6007006810004896,,
+Lab by value,Quick,300000,1.685849765999592,,
+Lab by timestamp,Insertion,300000,0.08051388799958659,,
+Lab by timestamp,Simplified Tim,300000,0.3302675659997476,,
+Lab by timestamp,Merge,300000,0.2358655660000295,,
+Lab by timestamp,Python Tim baseline,300000,0.03354266199949052,,
+Lab by test and value,Merge,300000,2.307945746000769,,
+Lab by test and value,Quick,300000,2.6102260799998476,,
+Lab by test and value,Simplified Tim,300000,2.8178846840000915,,
+Quick pivot,first,5000,0.6027336910001395,partition_depth,4999
+Quick pivot,first,5000,0.6027336910001395,call_depth,1
+Quick pivot,random,5000,0.008239501000389282,partition_depth,29
+Quick pivot,random,5000,0.008239501000389282,call_depth,8
+Comb shrink,1.1,10000,0.06253902099979314,comparisons,680408
+Comb shrink,1.3,10000,0.031843349000155285,comparisons,356731
+Comb shrink,2.0,10000,5.096433208000235,comparisons,57704246
+Stability,Selection,900,0.07148469499952625,equal-key adjacent timestamp inversions,279
+Stability,Bubble,900,0.09348725800009561,equal-key adjacent timestamp inversions,0
+Stability,Insertion,900,0.02828231399962533,equal-key adjacent timestamp inversions,0
+Stability,Merge,900,0.0022471410002253833,equal-key adjacent timestamp inversions,0
+Stability,Quick,900,0.0018567580000308226,equal-key adjacent timestamp inversions,461
+Stability,Comb,900,0.003757570999368909,equal-key adjacent timestamp inversions,432
+Stability,Counting,900,0.00018814099985320354,equal-key adjacent timestamp inversions,0
+Stability,Radix,900,0.0005879539994566585,equal-key adjacent timestamp inversions,0
+Stability,Bucket,900,0.0006232659998204326,equal-key adjacent timestamp inversions,0
+Stability,Simplified Tim,900,0.0022620079998887377,equal-key adjacent timestamp inversions,0
+Search,Linear,300000,80.76353125399964,key probes,1501788792
+Search,Jump,300000,0.5108641449996867,key probes,5503248
+Search,Binary,300000,0.04092907499943976,key probes,172612
+Search,Exponential,300000,0.05977322400030971,key probes,340543
+Search,Fibonacci,300000,0.04962536800030648,key probes,179414
+Fibonacci generation,Recursive,28,0.04079267599990999,F(28),317811
+Fibonacci generation,Iterative,28,1.4409997675102204e-06,F(28),317811
+Fibonacci generation,Memoized,28,6.76099989505019e-06,F(28),317811
