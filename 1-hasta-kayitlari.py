@@ -77,7 +77,7 @@ class PatientBST:
     def __init__(self):
         self.root = None
 
-    def insert(self, patient):
+    def insert_iterative(self, patient):
         if self.root is None:
             self.root = BSTNode(patient)
             return True
@@ -113,7 +113,7 @@ class PatientBST:
             node.right, inserted = self._insert_at(node.right, patient)
         return node, inserted
 
-    def search(self, patient_id):
+    def search_iterative(self, patient_id):
         node = self.root
         while node is not None:
             if patient_id == node.patient.patient_id:
@@ -136,7 +136,12 @@ class PatientBST:
             return self._search_at(node.left, patient_id)
         return self._search_at(node.right, patient_id)
 
+    # Eski çağrılar da aynı döngülü metotlara gider.
+    insert = insert_iterative
+    search = search_iterative
+
     def delete(self, patient_id):
+        """Yaprak, tek çocuk ve iki çocuk durumlarını döngüyle ele al."""
         parent = None
         node = self.root
         while node is not None and node.patient.patient_id != patient_id:
@@ -277,7 +282,7 @@ def build_registry(rows):
 
         name = row["first_name"]
         if patient_id not in names_by_id:
-            tree.insert(Patient(**row))
+            tree.insert_iterative(Patient(**row))
             names_by_id[patient_id] = {name}
             continue
 
@@ -301,13 +306,14 @@ def calistir(veri, cikti):
     ids = [row["patient_id"] for row in rows]
     tree, rejected, typos = build_registry(rows)
     repeats = duplicate_rows(ids)
+    pairs = duplicate_pairs(ids)
     patients = list(tree.in_order())
 
     print("Ham satır:", len(rows))
     print("Geçersiz kimlik:", len(rejected))
     print("Tekrar eden satır:", len(repeats))
     print("Geçerli benzersiz hasta:", len(patients))
-    print("İlk 5.000 satırdaki tekrar çifti:", len(duplicate_pairs(ids)))
+    print("İlk", min(5000, len(ids)), "satırdaki tekrar çifti:", len(pairs))
     print("Ad benzerliği uyarısı:", len(typos))
     print("Tek alerjisi olan hasta:", sum(has_one_allergy(p.allergy_mask) for p in patients))
     print("Ham ilk 3 kimlik:", ids[:3])
@@ -316,9 +322,22 @@ def calistir(veri, cikti):
     print("Her seviyedeki düğüm sayısı:", levels)
     print("BST yüksekliği:", len(levels) - 1, "kenar")
 
+    # Küçük örnekte özyinelemeli ekleme ve aramayı da çalıştır.
+    sample_tree = PatientBST()
+    sample = patients[:3]
+    for patient in sample:
+        sample_tree.insert_recursive(patient)
+    for patient in sample:
+        found = sample_tree.search_recursive(patient.patient_id)
+        assert found is patient
+    print("Özyinelemeli ekleme ve aramayla doğrulanan örnek kayıt:", len(sample))
+
     repeated_rows = [(index + 2, ids[index]) for index in repeats]
+    paired_rows = [(left + 2, right + 2, ids[right]) for left, right in pairs]
     write_rows(f"{cikti}/01-gecersiz-kimlikler.csv", ("csv_satiri", "hasta_kimligi"), rejected)
     write_rows(f"{cikti}/01-tekrarlar.csv", ("csv_satiri", "hasta_kimligi"), repeated_rows)
+    write_rows(f"{cikti}/01-tekrar-ciftleri.csv",
+               ("ilk_csv_satiri", "ikinci_csv_satiri", "hasta_kimligi"), paired_rows)
     write_rows(f"{cikti}/01-yazim-uyarilari.csv",
                ("csv_satiri", "hasta_kimligi", "onceki_ad", "gozlenen_ad"), typos)
     return tree, len(rows), len(patients)

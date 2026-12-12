@@ -1,17 +1,18 @@
 """Regression checks for the examples and the less obvious edge cases."""
 
 import unittest
-from importlib import import_module
 from random import Random
 
-registry = import_module("1-hasta-kayitlari")
-triage = import_module("2-acil-triyaj")
-clinical = import_module("3-klinik-araclar")
-timeline = import_module("4-hasta-gecmisi")
-lab = import_module("5-laboratuvar")
-outbreak = import_module("6-temas-kumeleri")
-campus = import_module("7-kampus-ve-organizasyon")
-exchange = import_module("8-eczane-ve-veri")
+from veri_io import adim_yukle
+
+registry = adim_yukle("1-hasta-kayitlari")
+triage = adim_yukle("2-acil-triyaj")
+clinical = adim_yukle("3-klinik-araclar")
+timeline = adim_yukle("4-hasta-gecmisi")
+lab = adim_yukle("5-laboratuvar")
+outbreak = adim_yukle("6-temas-kumeleri")
+campus = adim_yukle("7-kampus-ve-organizasyon")
+exchange = adim_yukle("8-eczane-ve-veri")
 
 
 def patient(key):
@@ -33,17 +34,18 @@ class RegistryTests(unittest.TestCase):
     def test_bst_insert_find_and_three_delete_cases(self):
         tree = registry.PatientBST()
         root = patient("4")
-        self.assertTrue(tree.insert(root))
+        self.assertTrue(tree.insert_iterative(root))
         for key in ("2", "6", "1", "3", "5", "8", "7"):
             self.assertTrue(tree.insert_recursive(patient(key)))
-        self.assertFalse(tree.insert(patient("4")))
+        self.assertFalse(tree.insert_iterative(patient("4")))
         self.assertFalse(tree.insert_recursive(patient("4")))
-        self.assertIs(tree.search("4"), root)
+        self.assertIs(tree.search_iterative("4"), root)
         self.assertIs(tree.search_recursive("4"), root)
         self.assertEqual(tree.level_counts(), [1, 2, 4, 1])
         for key in ("1", "8", "4"):  # Leaf, one child, two children including root.
             self.assertEqual(tree.delete(key).patient_id, key)
-            self.assertIsNone(tree.search(key))
+            self.assertIsNone(tree.search_iterative(key))
+            self.assertIsNone(tree.search_recursive(key))
         self.assertEqual([record.patient_id for record in tree.in_order()], list("23567"))
         self.assertIsNone(tree.delete("9"))
 
@@ -55,6 +57,18 @@ class RegistryTests(unittest.TestCase):
         ids = ["a", "b", "a", "a", "b"]
         self.assertEqual(registry.duplicate_pairs(ids), [(0, 2), (0, 3), (1, 4), (2, 3)])
         self.assertEqual(registry.duplicate_rows(ids), [2, 3, 4])
+
+    def test_invalid_duplicates_appear_in_both_reports(self):
+        valid = dict(patient("10000000078").__dict__)
+        invalid = dict(valid, patient_id="10000000079")
+        typo = dict(valid, first_name="Mevre")
+        rows = [valid, invalid, typo, invalid]
+        tree, rejected, typos = registry.build_registry(rows)
+        self.assertEqual([row[0] for row in rejected], [3, 5])
+        self.assertEqual(registry.duplicate_rows([row["patient_id"] for row in rows]), [2, 3])
+        self.assertEqual(typos, [(4, valid["patient_id"], "Merve", "Mevre")])
+        self.assertEqual(tree.search_iterative(valid["patient_id"]).first_name, "Merve")
+        self.assertIsNone(tree.search_iterative(invalid["patient_id"]))
 
 
 class TriageTests(unittest.TestCase):
@@ -87,6 +101,14 @@ class TriageTests(unittest.TestCase):
         result = triage.simulate(waiting, triage.CircularDeque, advanced=True)
         self.assertEqual(result["departures"][0][2], "11")
 
+    def test_simulation_rejects_invalid_arrival_order_and_priority(self):
+        first = {"arrival_minute": 4, "patient_id": "A", "triage_level": 1}
+        too_early = dict(first, arrival_minute=3)
+        invalid_level = dict(first, triage_level=0)
+        for arrivals in ([first, too_early], [invalid_level], [dict(first, arrival_minute=-1)]):
+            with self.assertRaises(ValueError):
+                triage.simulate(arrivals)
+
 
 class ClinicalAndTimelineTests(unittest.TestCase):
     def test_postfix_precedence_position_and_associativity(self):
@@ -105,7 +127,7 @@ class ClinicalAndTimelineTests(unittest.TestCase):
     def test_undo_eviction_and_equal_minima(self):
         tree = registry.PatientBST()
         original = patient("1")
-        tree.insert(original)
+        tree.insert_iterative(original)
         history = clinical.UndoHistory(tree)
         for index in range(1, 12):
             history.edit("1", "first_name", str(index))
@@ -151,7 +173,8 @@ class LabTests(unittest.TestCase):
         random_data = [rng.randrange(100) for _ in range(100)]
         ordered = sorted(random_data)
         nearly = ordered[:]
-        nearly[51], nearly[54] = nearly[54], nearly[51]
+        nearly[45], nearly[55] = nearly[55], nearly[45]
+        self.assertNotEqual(nearly, ordered)
         for sort in (
             lab.selection_sort, lab.bubble_sort, lab.insertion_sort,
             lab.merge_sort, lab.quick_sort, lab.comb_sort, lab.counting_sort,
@@ -184,6 +207,39 @@ class LabTests(unittest.TestCase):
         for calculate in (lab.fibonacci_recursive, lab.fibonacci_iterative,
                           lab.fibonacci_memoized):
             self.assertEqual(calculate(10), 55)
+        self.assertEqual(lab.fibonacci_bound(6000), (20, 6765, 4181))
+        self.assertEqual(lab.fibonacci_bound(300000), (28, 317811, 196418))
+
+    def test_search_counts_each_actual_key_comparison(self):
+        class CountedKey:
+            comparisons = 0
+
+            def __init__(self, number):
+                self.number = number
+
+            def __eq__(self, target):
+                CountedKey.comparisons += 1
+                return self.number == target
+
+            def __ge__(self, target):
+                CountedKey.comparisons += 1
+                return self.number >= target
+
+            def __gt__(self, target):
+                CountedKey.comparisons += 1
+                return self.number > target
+
+            def __lt__(self, target):
+                CountedKey.comparisons += 1
+                return self.number < target
+
+        values = [CountedKey(number) for number in range(0, 44, 2)]
+        for name, search in lab.SEARCHES:
+            source = lab.MonitorLog(values) if name == "Exponential" else values
+            for target in (-1, 0, 21, 42, 49):
+                CountedKey.comparisons = 0
+                _, compared = search(source, target)
+                self.assertEqual(compared, CountedKey.comparisons, (name, target))
 
 
 class OutbreakAndCampusTests(unittest.TestCase):
@@ -198,6 +254,7 @@ class OutbreakAndCampusTests(unittest.TestCase):
         counts, first = outbreak.replay_month(contacts, 6, [0, 4])
         self.assertEqual(counts[:3], [3, 4, 5])
         self.assertEqual(first, 9)
+        self.assertIsNone(outbreak.replay_month(contacts, 6, [0, 0])[1])
 
     def test_mst_triangular_index_and_binary_inversion(self):
         names = ["Data Center", "A", "B", "C"]
@@ -236,6 +293,14 @@ class ExchangeTests(unittest.TestCase):
         self.assertEqual(exchange.lcm(6, 8), 24)
         self.assertEqual(exchange.dose_coincidences([1, 2, 0], [6, 8, 4]),
                          ([(0, 1, [0])], [0]))
+        with self.assertRaises(ValueError):
+            exchange.daily_costs(matrix, [2])
+        with self.assertRaises(ValueError):
+            exchange.transpose([[1, 2], [3]])
+        with self.assertRaises(ValueError):
+            exchange.add_matrices(matrix, [[1], [2]])
+        with self.assertRaises(ValueError):
+            exchange.add_matrices(matrix, [[1, 2]])
 
     def test_lists_encodings_and_overlapping_palindromes(self):
         self.assertEqual(exchange.merge_visits([1, 3], [2, 3, 4]), [1, 2, 3, 3, 4])
@@ -250,6 +315,7 @@ class ExchangeTests(unittest.TestCase):
         self.assertEqual(exchange.palindrome_sites("ATATATAT"),
                          [(1, 6, "ATATAT"), (1, 8, "ATATATAT"),
                           (2, 6, "TATATA"), (3, 6, "ATATAT")])
+        self.assertEqual(exchange.palindrome_sites("NATATAT"), [(2, 6, "ATATAT")])
 
 
 if __name__ == "__main__":

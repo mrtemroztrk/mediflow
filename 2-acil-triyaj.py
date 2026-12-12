@@ -99,6 +99,15 @@ def simulate(arrivals, queue_type=CircularQueue, *, doctors=2, advanced=False):
         raise ValueError("at least one doctor is required")
     if advanced and not issubclass(queue_type, CircularDeque):
         raise ValueError("advanced triage requires a deque")
+    previous_minute = 0
+    for row in arrivals:
+        minute = row["arrival_minute"]
+        if minute < previous_minute:
+            raise ValueError("Geliş dakikaları 0 veya daha büyük olmalı ve zaman sırasıyla verilmeli.")
+        if not 1 <= row["triage_level"] <= 5:
+            raise ValueError("Triyaj seviyesi 1 ile 5 arasında olmalı.")
+        previous_minute = minute
+
     queues = [queue_type(40) for _ in range(5)]
     busy_until = [0] * doctors
     services = []
@@ -124,6 +133,7 @@ def simulate(arrivals, queue_type=CircularQueue, *, doctors=2, advanced=False):
             queue = queues[level - 1]
             people_ahead = len(queue)
             event = (minute, arrival_index, row["patient_id"], level)
+            # Kuyruk doluysa kayıt alınamadığı için önce yönlendirme uygulanır.
             if not queue.append(event):
                 diversions.append(event)
             elif advanced and row["outcome"] == "left" and people_ahead > 10:

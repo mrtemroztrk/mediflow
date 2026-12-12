@@ -2,20 +2,20 @@
 
 python 9-olcumler.py lab veri_tam 2026 olcum-lab.csv
 python 9-olcumler.py diger veri_tam olcum-diger.csv
+python 9-olcumler.py kayit veri_tam olcum-kayit.csv
 """
 
 import sys
-from importlib import import_module
 from random import Random
 from time import perf_counter
 
-from veri_io import csv_rows, lines, write_rows
+from veri_io import adim_yukle, csv_rows, lines, write_rows
 
-registry = import_module("1-hasta-kayitlari")
-triage = import_module("2-acil-triyaj")
-lab = import_module("5-laboratuvar")
-outbreak = import_module("6-temas-kumeleri")
-exchange = import_module("8-eczane-ve-veri")
+registry = adim_yukle("1-hasta-kayitlari")
+triage = adim_yukle("2-acil-triyaj")
+lab = adim_yukle("5-laboratuvar")
+outbreak = adim_yukle("6-temas-kumeleri")
+exchange = adim_yukle("8-eczane-ve-veri")
 
 HEADER = ("experiment", "algorithm", "n", "median_seconds", "metric", "value")
 
@@ -184,9 +184,9 @@ def _search_experiments(rows, results, rng):
         if name == "Exponential":
             source = log
         seconds, output = measure(_lookups, search, source, targets)
-        assert [index for index, probes in output] == indexes
-        probes = sum(count for index, count in output)
-        rows.append(("Search", name, len(values), seconds, "key probes", probes))
+        assert [index for index, count in output] == indexes
+        comparisons = sum(count for index, count in output)
+        rows.append(("Search", name, len(values), seconds, "key comparisons", comparisons))
         print("10.000 arama tamamlandı:", name, flush=True)
 
     methods = (
@@ -194,10 +194,13 @@ def _search_experiments(rows, results, rng):
         ("Iterative", lab.fibonacci_iterative),
         ("Memoized", lab.fibonacci_memoized),
     )
+    # Üç üretim yöntemi aramanın gerçekten kullandığı sınırı hesaplar.
+    bound_index, bound, _ = lab.fibonacci_bound(len(values))
     for name, calculate in methods:
-        seconds, number = measure(calculate, 28)
-        assert number == 317811
-        rows.append(("Fibonacci generation", name, 28, seconds, "F(28)", number))
+        seconds, number = measure(calculate, bound_index)
+        assert number == bound
+        rows.append(("Fibonacci generation", name, bound_index, seconds,
+                     f"F({bound_index})", number))
 
 
 def run_lab(folder, output, seed):
@@ -217,14 +220,6 @@ def run_lab(folder, output, seed):
 def registry_experiments(folder, rows):
     source = list(csv_rows(folder, "patients.csv"))
     ids = [row["patient_id"] for row in source]
-    small = ids[:5000]
-    seconds, pairs = measure(registry.duplicate_pairs, small)
-    rows.append(("Duplicates", "Every pair", len(small), seconds, "matching pairs", len(pairs)))
-    for sample in (small, ids):
-        seconds, found = measure(registry.duplicate_rows, sample)
-        rows.append(("Duplicates", "Chained hash", len(sample), seconds, "extra rows", len(found)))
-        if len(sample) == len(small):
-            assert {right for left, right in pairs} == set(found)
 
     tree, rejected, typos = registry.build_registry(source)
     patients = list(tree.in_order())
@@ -234,32 +229,72 @@ def registry_experiments(folder, rows):
     one_allergy = sum(registry.has_one_allergy(patient.allergy_mask) for patient in patients)
     rows.append(("Registry", "Single allergy", len(ids), "", "patients", one_allergy))
     rows.append(("Registry", "BST height", len(patients), "", "edges", tree.height()))
+    if patients:
+        _sorted_bst_experiment(patients[:5000], rows)
+        _bst_lookup_experiment(tree, patients, rows)
+    _duplicate_experiment(ids, rows)
 
+
+def _bst_lookup_experiment(tree, patients, rows):
     step = max(1, len(patients) // 5000)
     targets = [patient.patient_id for patient in patients[::step]]
 
     def find_all(search):
         return [search(target) for target in targets]
 
-    for name, search in (("Iterative", tree.search), ("Recursive", tree.search_recursive)):
+    methods = (("Iterative", tree.search_iterative), ("Recursive", tree.search_recursive))
+    for name, search in methods:
         seconds, found = measure(find_all, search)
         assert [patient.patient_id for patient in found] == targets
         rows.append(("BST lookup", name, len(targets), seconds, "average seconds per lookup",
                      seconds / len(targets)))
 
-    ordered = patients[:5000]
+
+def _duplicate_experiment(ids, rows):
+    # Önce iki yönteme de aynı örneği ver, sonra hash ile tüm dosyayı tara.
+    small = ids[:5000]
+    seconds, pairs = measure(registry.duplicate_pairs, small)
+    rows.append(("Duplicates", "Every pair", len(small), seconds, "matching pairs", len(pairs)))
+    seconds, found = measure(registry.duplicate_rows, small)
+    rows.append(("Duplicates", "Chained hash", len(small), seconds, "extra rows", len(found)))
+    assert {right for left, right in pairs} == set(found)
+    if len(ids) > len(small):
+        seconds, found = measure(registry.duplicate_rows, ids)
+        rows.append(("Duplicates", "Chained hash", len(ids), seconds, "extra rows", len(found)))
+
+
+def _sorted_bst_experiment(ordered, rows):
+    # In-order çıktısından sıralı kimlikler seçildi. Son kayıt en derin düğümde.
     skewed = registry.PatientBST()
     for patient in ordered:
-        skewed.insert(patient)
+        skewed.insert_iterative(patient)
     last = ordered[-1].patient_id
     status = "completed"
     try:
         skewed.search_recursive(last)
     except RecursionError:
         status = "RecursionError"
-    assert skewed.search(last).patient_id == last
+    assert skewed.search_iterative(last).patient_id == last
     rows.append(("BST sorted insertion", "Iterative", len(ordered), "", "height in edges", skewed.height()))
     rows.append(("BST sorted insertion", "Recursive lookup", len(ordered), "", "status", status))
+
+
+def kayit_analizini_goster(measurements=None):
+    if measurements is None:
+        measurements = csv_rows(".", "olcum-diger.csv")
+    print("\nKayıt deneyleri")
+    for row in measurements:
+        experiment = row["experiment"]
+        algorithm, size, value = row["algorithm"], row["n"], row["value"]
+        if experiment == "BST sorted insertion" and algorithm == "Iterative":
+            print(f"(a) {size} sıralı kimlik → yükseklik {value} kenar. En derin kayıt döngüyle bulundu.")
+        elif experiment == "BST sorted insertion":
+            print(f"    Aynı kaydın özyinelemeli araması → {value}")
+        elif experiment == "Duplicates":
+            name = "Çift tarama" if algorithm == "Every pair" else "Zincirli hash"
+            unit = "eşleşen çift" if algorithm == "Every pair" else "ek satır"
+            seconds = float(row["median_seconds"])
+            print(f"(b) {name}, n={size} → {value} {unit}, {seconds:.4f} saniye (medyan)")
 
 
 def er_experiments(folder, rows):
@@ -289,21 +324,14 @@ def outbreak_experiments(folder, rows):
 
     for size in sizes:
         sample = contacts[:size]
-        expected = None
-        best_seconds = float("inf")
-        fastest = ""
-        for union_type in outbreak.UNION_TYPES:
-            seconds, clusters = measure(outbreak.connect_all, sample, len(patients), union_type)
-            summary = outbreak.exposure_summary(clusters, patients, infected)
-            if expected is None:
-                expected = summary
-            assert expected == summary
-            if seconds < best_seconds:
-                best_seconds = seconds
-                fastest = union_type.__name__
-            rows.append(("Union-find", union_type.__name__, size, seconds, "", ""))
+        measurements, best = outbreak.measure_unions(sample, len(patients))
+        fastest, _, best_clusters = best
+        best_summary = outbreak.exposure_summary(best_clusters, patients, infected)
+        for name, seconds, clusters in measurements:
+            assert outbreak.exposure_summary(clusters, patients, infected) == best_summary
+            rows.append(("Union-find", name, size, seconds, "", ""))
 
-    count, largest, tested = expected
+    count, largest, tested = best_summary
     day_counts, first_day = outbreak.replay_month(contacts, len(patients), infected)
     assert day_counts[-1] == len(tested)
     metrics = (
@@ -352,9 +380,8 @@ def ozet_yaz(cikti, ozet):
         for row in measurements:
             if row["experiment"] == experiment:
                 seconds = float(row["median_seconds"])
-                print(f'  {row["algorithm"]}: {seconds:.4f} saniye')
-
-
+                comparisons = f' / {row["value"]} karşılaştırma' if experiment == "Search" else ""
+                print(f'  {row["algorithm"]}: {seconds:.4f} saniye{comparisons}')
 
 if __name__ == "__main__":
     args = sys.argv[1:]
@@ -364,8 +391,15 @@ if __name__ == "__main__":
     elif len(args) == 3 and args[0] == "diger":
         _, folder, output = args
         run_operations(folder, output)
+    elif len(args) == 3 and args[0] == "kayit":
+        _, folder, output = args
+        rows = []
+        registry_experiments(folder, rows)
+        write_rows(output, HEADER, rows)
+        kayit_analizini_goster(dict(zip(HEADER, row)) for row in rows)
     else:
         raise SystemExit(
             "Kullanım: python 9-olcumler.py lab VERI SEED CIKTI.csv\n"
-            "          python 9-olcumler.py diger VERI CIKTI.csv"
+            "          python 9-olcumler.py diger VERI CIKTI.csv\n"
+            "          python 9-olcumler.py kayit VERI CIKTI.csv"
         )

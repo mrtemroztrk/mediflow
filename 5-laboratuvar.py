@@ -1,11 +1,10 @@
 """5. On sıralama, beş arama ve bunların laboratuvar verisine uygulanışı."""
 
-from importlib import import_module
 from random import Random
 
-from veri_io import csv_rows, write_rows
+from veri_io import adim_yukle, csv_rows, write_rows
 
-kayit = import_module("1-hasta-kayitlari")
+kayit = adim_yukle("1-hasta-kayitlari")
 
 
 # A. Sıralama. key, bir kaydın hangi alanına göre sıralanacağını söyler.
@@ -258,7 +257,8 @@ def tim_sort(items, key=identity):
     return values
 
 
-# B. Aramalar (bulunan indeks veya -1, incelenen anahtar sayısı) döndürür.
+# B. Aramalar (indeks veya -1, hedefle yapılan karşılaştırma sayısı) döndürür.
+# Bir anahtara hem == hem < uygulanırsa iki karşılaştırma sayılır.
 
 def linear_search(values, target):
     for index, value in enumerate(values):
@@ -274,22 +274,23 @@ def jump_search(values, target):
 
     block_size = int(size ** 0.5)
     start = 0
-    probes = 0
+    comparisons = 0
     while start < size:
         end = min(start + block_size, size)
         last = values[end - 1]
-        probes += 1
+        comparisons += 1
         if last >= target:
             # Hedefin bulunabileceği tek blok burada.
             for index in range(start, end - 1):
-                probes += 1
+                comparisons += 1
                 if values[index] == target:
-                    return index, probes
+                    return index, comparisons
+            comparisons += 1
             if last == target:
-                return end - 1, probes
-            return -1, probes
+                return end - 1, comparisons
+            return -1, comparisons
         start = end
-    return -1, probes
+    return -1, comparisons
 
 
 class MonitorLog:
@@ -305,7 +306,7 @@ class MonitorLog:
 
 
 def _binary_between(log, target, first, last):
-    probes = 0
+    comparisons = 0
     while first <= last:
         middle = (first + last) // 2
         try:
@@ -314,14 +315,15 @@ def _binary_between(log, target, first, last):
             # Exponential search, sonu bilinmeyen günlükte sınırı aşabilir.
             last = middle - 1
             continue
-        probes += 1
+        comparisons += 1
         if value == target:
-            return middle, probes
+            return middle, comparisons
+        comparisons += 1
         if value < target:
             first = middle + 1
         else:
             last = middle - 1
-    return -1, probes
+    return -1, comparisons
 
 
 def binary_search(values, target):
@@ -336,27 +338,38 @@ def exponential_search(log, target):
     if first_value == target:
         return 0, 1
     if first_value > target:
-        return -1, 1
+        return -1, 2
 
     first = 1
     last = 1
-    probes = 1
+    comparisons = 2
     while True:
         try:
             value = log.get(last)
         except IndexError:
             break
-        probes += 1
+        comparisons += 1
         if value == target:
-            return last, probes
+            return last, comparisons
+        comparisons += 1
         if value > target:
             break
         first = last + 1
         last *= 2
 
     # Son yoklamadan önceki aralıkta binary search yap.
-    index, binary_probes = _binary_between(log, target, first, last - 1)
-    return index, probes + binary_probes
+    index, binary_comparisons = _binary_between(log, target, first, last - 1)
+    return index, comparisons + binary_comparisons
+
+
+def fibonacci_bound(size):
+    """Aralığı kapsayan Fibonacci sayısının indeksini ve komşu iki değeri ver."""
+    index = 2
+    length = previous = 1
+    while length < size:
+        length, previous = length + previous, length
+        index += 1
+    return index, length, previous
 
 
 def fibonacci_search(values, target):
@@ -364,20 +377,17 @@ def fibonacci_search(values, target):
     if size == 0:
         return -1, 0
 
-    # Aralığı kapsayan ilk Fibonacci sayısını ve bir öncekini bul.
-    length = previous = 1
-    while length < size:
-        length, previous = length + previous, length
-
+    _, length, previous = fibonacci_bound(size)
     offset = -1  # Arama dışı bırakılan son sol indeks.
-    probes = 0
+    comparisons = 0
     while length > 1:
         two_before = length - previous
         index = min(offset + two_before, size - 1)
         value = values[index]
-        probes += 1
+        comparisons += 1
         if value == target:
-            return index, probes
+            return index, comparisons
+        comparisons += 1
         if value < target:
             offset = index
             length, previous = previous, two_before
@@ -386,10 +396,10 @@ def fibonacci_search(values, target):
 
     last = offset + 1
     if previous and last < size:
-        probes += 1
+        comparisons += 1
         if values[last] == target:
-            return last, probes
-    return -1, probes
+            return last, comparisons
+    return -1, comparisons
 
 
 def fibonacci_recursive(index):
@@ -517,8 +527,8 @@ def _show_search(results):
         source = ids
         if name == "Exponential":
             source = MonitorLog(ids)
-        index, probes = search(source, target)
-        print(f"  {name}: indeks {index}, {probes} anahtar incelemesi")
+        index, comparisons = search(source, target)
+        print(f"  {name}: indeks {index}, {comparisons} anahtar karşılaştırması")
 
 
 def calistir(veri, cikti):

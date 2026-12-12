@@ -4,13 +4,12 @@ Girdi campus_links.csv ve org_chart.csv. Çıktı en ucuz bağlantı ağı,
 simetrik matrisin sıkıştırılmış hali ve yöneticiye göre ağaç gezintileridir.
 """
 
-from importlib import import_module
 from sys import getsizeof
 
-from veri_io import csv_rows, write_rows
+from veri_io import adim_yukle, csv_rows, write_rows
 
-temas = import_module("6-temas-kumeleri")
-laboratuvar = import_module("5-laboratuvar")
+temas = adim_yukle("6-temas-kumeleri")
+laboratuvar = adim_yukle("5-laboratuvar")
 
 
 def read_links(folder):
@@ -272,7 +271,7 @@ def binary_types(root):
 
 # Notebook örneği. Önce kablo ağını, sonra ayrı organizasyon ağacını ele al.
 
-def _show_network(veri, cikti):
+def _show_network(veri, cikti, ayrintili):
     buildings, candidates = read_links(veri)
     matrix = route_matrix(buildings, candidates)
     compact = lower_triangle(matrix)
@@ -290,8 +289,17 @@ def _show_network(veri, cikti):
     print(f"Prim: {len(prim_edges)} hat, {prim_cost} bin TL")
     print("Tasarruf:", saving, "bin TL")
     print("Matris hücreleri:", len(buildings) ** 2, "→", len(compact))
-    print("Matris kapsayıcı belleği:", container_bytes(matrix), "→", getsizeof(compact), "bayt")
-    print("Seçilen ilk 3 Kruskal hattı:", kruskal_edges[:3])
+    dense_bytes = container_bytes(matrix)
+    compact_bytes = getsizeof(compact)
+    print("Matris kapsayıcı belleği:", dense_bytes, "→", compact_bytes, "bayt")
+    print("Bellek tasarrufu:", dense_bytes - compact_bytes, "bayt")
+    for name, edges in (("Kruskal", kruskal_edges), ("Prim", prim_edges)):
+        if ayrintili:
+            print(name, "hatları:")
+            for start, end, cost in edges:
+                print(f"  {start} → {end}: {cost} bin TL")
+        else:
+            print(name, "ilk 3 hat:", edges[:3])
 
     columns = ("baslangic", "bitis", "bin_tl")
     write_rows(f"{cikti}/07-kampus-hatlari.csv", columns, kruskal_edges)
@@ -299,7 +307,7 @@ def _show_network(veri, cikti):
     return saving
 
 
-def _show_org_chart(veri, cikti):
+def _show_org_chart(veri, cikti, manager_id, ayrintili):
     root, nodes = read_org_chart(veri)
     binary = to_binary(root)
     shapes = binary_types(binary)
@@ -310,20 +318,28 @@ def _show_org_chart(veri, cikti):
 
     degree = max(len(node.children) for node in nodes.values())
     leaves = [node.name for node in nodes.values() if not node.children]
-    print("Ağaç derecesi:", degree, "| Yaprak:", len(leaves), "| Personel:", headcount(root))
+    manager = root if manager_id is None else nodes[manager_id]
+    print("Ağaç derecesi:", degree, "| Yaprak:", len(leaves))
+    print("Yönetici:", manager.name, "| Altındaki personel:", headcount(manager))
+    if ayrintili:
+        print("Yapraklar:", ", ".join(leaves))
     print("İkili ağacın özellikleri:", shapes)
     print("İki aynalama sonunda bağlantılar doğrulandı.")
 
     visit_orders = []
-    for label, order in (("Pre-order", "pre"), ("In-order", "in"), ("Post-order", "post")):
-        visited = depth_first(binary, order)
-        print(label, "ilk 3:", [node.name for node in visited[:3]])
+    orders = (
+        ("Pre-order", depth_first(binary, "pre")),
+        ("In-order", depth_first(binary, "in")),
+        ("Post-order", depth_first(binary, "post")),
+        ("BFS", list(breadth_first(binary))),
+    )
+    for label, visited in orders:
+        if ayrintili:
+            print(label + ":", " → ".join(node.name for node in visited))
+        else:
+            print(label, "ilk 3:", [node.name for node in visited[:3]])
         for node in visited:
             visit_orders.append((label, node.node_id, node.name))
-    breadth = list(breadth_first(binary))
-    print("BFS ilk 3:", [node.name for node in breadth[:3]])
-    for node in breadth:
-        visit_orders.append(("BFS", node.node_id, node.name))
 
     levels = []
     for node, level in org_levels(root):
@@ -334,7 +350,7 @@ def _show_org_chart(veri, cikti):
     write_rows(f"{cikti}/07-organizasyon-dolasimlari.csv", ("sira", "kimlik", "ad"), visit_orders)
 
 
-def calistir(veri, cikti):
-    saving = _show_network(veri, cikti)
-    _show_org_chart(veri, cikti)
+def calistir(veri, cikti, manager_id=None, ayrintili=False):
+    saving = _show_network(veri, cikti, ayrintili)
+    _show_org_chart(veri, cikti, manager_id, ayrintili)
     return saving
