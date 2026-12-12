@@ -6,7 +6,7 @@ Projeye tek bir sentetik veri seti üreterek başladık. Önce hasta kayıtları
 
 `0-generate-data.py`
 
-Hocanın verdiği veri üreticisini seed 2026 ile çalıştırdık. Aynı seed ve hasta sayısı aynı dosyaları tekrar üretir. Notebook küçük örnekte 2.000 hasta kullanır. Ölçümleri tam örnek üzerinde aldık. Tam örnek komutu aşağıdadır.
+Hocanın verdiği veri üreticisini seed 2026 ile çalıştırdık. Aynı seed ve hasta sayısı aynı dosyaları tekrar üretir. Notebook 100.000 hasta kullanır. Ölçümleri aynı tam veri seti üzerinde aldık. Tam örnek komutu aşağıdadır.
 
 ```bash
 python 0-generate-data.py --seed 2026 --out veri

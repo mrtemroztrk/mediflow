@@ -4,7 +4,7 @@
 
 Algoritmayı incelemek için ilgili numaralı dosyada belirtilen fonksiyonu açın. Dosyanın sonundaki `calistir()` fonksiyonu veriyi okur, algoritmayı çağırır ve çıktıyı gösterir.
 
-İlk hücre 2.000 hasta ve seed 2026 ile çalışır. Tam ölçekli sunum [hasta-100000](https://github.com/mrtemroztrk/mediflow/tree/hasta-100000) branch'inde. Takım seed'i verildiyse aynı hücrede `seed` değerini değiştirin.
+İlk hücre 100.000 hasta ve seed 2026 ile çalışır. Küçük örnek [hasta-2000](https://github.com/mrtemroztrk/mediflow/tree/hasta-2000) branch'inde. Takım seed'i verildiyse aynı hücrede `seed` değerini değiştirin.
 
 ## Dosya sırası
 
@@ -34,7 +34,7 @@ Sunum sırasında notebook'taki bölüm başlığından ilgili Python dosyasına
 Örnek veriyi oluşturup [calistir.py](calistir.py) ile 1–8 arasından bir modül seçebilirsiniz. `T` tüm modülleri sırayla çalıştırır. Aşağıdaki komut çıktıları da `veri` klasörüne yazar. Ayrı bir çıktı klasörü kullanmak için var olan klasörü ikinci argüman olarak verin.
 
 ```bash
-python 0-generate-data.py --patients 2000 --seed 2026 --out veri
+python 0-generate-data.py --patients 100000 --seed 2026 --out veri
 python calistir.py veri
 ```
 
