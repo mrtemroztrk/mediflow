@@ -133,7 +133,7 @@ class UndoHistory:
     def edit(self, patient_id, field, value):
         if field not in self.EDITABLE:
             raise ValueError("bu alan düzenlenemez")
-        patient = self.registry.search(patient_id)
+        patient = self.registry.search_iterative(patient_id)
         if patient is None:
             raise KeyError(patient_id)
         # Örneğin field "first_name" ise hasta adını okuyup yazarız.
@@ -241,6 +241,16 @@ def calistir(veri, cikti, tree, seed, variables):
             print("Hata örneği:", expression, "→", value)
             break
 
+    expression = "(weight - 5) * 4 / (age + 3)"
+    trace = []
+    print("Adım adım değer yığını:", expression)
+    try:
+        evaluate_postfix(to_postfix(expression), variables, trace=trace)
+    except ZeroDivisionError:
+        print("Bu değerlerle son işlemde sıfıra bölme oluştu.")
+    for token, values in trace:
+        print(f"  {token:>6} → {values}")
+
     patient = next(tree.in_order(), None)
     if patient is not None:
         history = UndoHistory(tree)
@@ -254,6 +264,7 @@ def calistir(veri, cikti, tree, seed, variables):
 
     readings = list(oxygen_demo(seed))
     print("İlk 3 (çıkarılan ölçüm, kalan minimum):", readings[:3])
+    print(f"{len(readings)} pop işleminin tamamı 03-oksijen-minimumlari.csv dosyasında.")
     write_rows(f"{cikti}/03-formuller.csv", ("formul", "postfix", "sonuc"), formulas)
     write_rows(f"{cikti}/03-oksijen-minimumlari.csv", ("cikarilan", "kalan_minimum"), readings)
     return valid_count

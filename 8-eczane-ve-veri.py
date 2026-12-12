@@ -35,7 +35,19 @@ def load_pharmacy(folder):
     return list(patient_index), drugs, dense, sparse
 
 
+def _matrix_width(matrix):
+    if not matrix:
+        return 0
+    width = len(matrix[0])
+    for row in matrix:
+        if len(row) != width:
+            raise ValueError("Matrisin tüm satırları aynı uzunlukta olmalı.")
+    return width
+
+
 def daily_costs(matrix, drug_costs):
+    if matrix and _matrix_width(matrix) != len(drug_costs):
+        raise ValueError("İlaç fiyatı sayısı matrisin sütun sayısıyla eşleşmeli.")
     totals = []
     for row in matrix:
         total = 0
@@ -46,10 +58,8 @@ def daily_costs(matrix, drug_costs):
 
 
 def transpose(matrix):
-    if not matrix:
-        return []
     result = []
-    for column in range(len(matrix[0])):
+    for column in range(_matrix_width(matrix)):
         # Eski sütun, yeni satır olur.
         result.append([row[column] for row in matrix])
     return result
@@ -72,10 +82,10 @@ def emergency_doses(row_count, drug_count, seed):
 def add_matrices(first, second):
     if len(first) != len(second):
         raise ValueError("Matrislerin satır sayısı eşit olmalı.")
+    if _matrix_width(first) != _matrix_width(second):
+        raise ValueError("Matrislerin sütun sayısı eşit olmalı.")
     total = []
     for left, right in zip(first, second):
-        if len(left) != len(right):
-            raise ValueError("Matrislerin sütun sayısı eşit olmalı.")
         total.append([a + b for a, b in zip(left, right)])
     return total
 
@@ -224,7 +234,7 @@ def palindrome_sites(sequence):
             for offset in range(width // 2):
                 left = window[offset]
                 right = window[width - 1 - offset]
-                if COMPLEMENT[left] != right:
+                if COMPLEMENT.get(left) != right:
                     matches_all_pairs = False
                     break
             if matches_all_pairs:

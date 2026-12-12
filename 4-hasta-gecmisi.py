@@ -151,18 +151,27 @@ def _visit_order(visits):
     return " → ".join(labels)
 
 
-def calistir(veri, cikti):
-    first = next(csv_rows(veri, "lab_results.csv"), None)
-    if first is not None:
-        visits = build_timeline(veri, first["patient_id"])
-        print("İlk geçmiş:", _visit_order(visits))
-        earlier = visits.head.result["timestamp_s"] - 1
-        visits.insert_in_order({"result_id": "DEMO-GEC", "timestamp_s": earlier})
-        print("Geç kayıt eklendi:", _visit_order(visits))
-        print("Bu saniyedeki kayıt:", visits.search_by_date(earlier)[0]["result_id"])
-        visits.reverse()
-        print("Yeni tarihten eskiye:", _visit_order(visits))
-        visits.remove("DEMO-GEC")
+def calistir(veri, cikti, patient_id=None):
+    if patient_id is None:
+        first = next(csv_rows(veri, "lab_results.csv"), None)
+        if first is not None:
+            patient_id = first["patient_id"]
+
+    if patient_id is not None:
+        visits = build_timeline(veri, patient_id)
+        print("Seçilen hasta:", patient_id)
+        if visits.head is None:
+            print("Bu hastanın laboratuvar kaydı yok.")
+        else:
+            print("İlk geçmiş:", _visit_order(visits))
+            earlier = visits.head.result["timestamp_s"] - 1
+            visits.insert_in_order({"result_id": "DEMO-GEC", "timestamp_s": earlier})
+            print("Geç kayıt eklendi:", _visit_order(visits))
+            print("Bu saniyedeki kayıt:", visits.search_by_date(earlier)[0]["result_id"])
+            visits.reverse()
+            print("Yeni tarihten eskiye:", _visit_order(visits))
+            visits.remove("DEMO-GEC")
+            print("Deneme kaydı silindi:", _visit_order(visits))
 
     loops = []
     for chain, head in referral_heads(veri).items():
@@ -170,6 +179,7 @@ def calistir(veri, cikti):
         if entry is not None:
             loops.append((chain, entry.doctor))
     print("Döngülü sevk sayısı:", len(loops))
-    print("İlk 3 (zincir, giriş doktoru):", loops[:3])
+    for chain, doctor in loops:
+        print(chain, "→", doctor)
     write_rows(f"{cikti}/04-sevk-donguleri.csv", ("zincir", "giris_doktoru"), loops)
     return len(loops)

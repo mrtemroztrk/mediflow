@@ -1,6 +1,11 @@
-"""Numaralı adımların ortak CSV ve metin okuma/yazma işlevleri."""
+"""Numaralı adımları yükleme ve ortak dosya işlemleri."""
 
 import csv
+
+
+def adim_yukle(name):
+    # Numaralı dosya adını Python'a metin olarak veriyoruz.
+    return __import__(name)
 
 
 def csv_rows(folder, filename):

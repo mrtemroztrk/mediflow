@@ -1,10 +1,10 @@
 """6. Temasları birleştir, indeks vakaların kümelerini ve günlük sayıları bul."""
 
-from importlib import import_module
+from time import perf_counter
 
-from veri_io import csv_rows, lines, write_rows
+from veri_io import adim_yukle, csv_rows, lines, write_rows
 
-laboratuvar = import_module("5-laboratuvar")
+laboratuvar = adim_yukle("5-laboratuvar")
 
 
 # Quick Find: her hastanın kümesinin numarasını doğrudan saklarız.
@@ -117,6 +117,25 @@ def connect_all(contacts, size, union_type):
     return clusters
 
 
+def measure_unions(contacts, size):
+    """Her yapıyı üç kez ölç. En düşük medyanı veren yapıyı da döndür."""
+    measurements = []
+    fastest = None
+    for union_type in UNION_TYPES:
+        times = []
+        for _ in range(3):
+            clusters = None
+            start = perf_counter()
+            clusters = connect_all(contacts, size, union_type)
+            times.append(perf_counter() - start)
+        median = laboratuvar.insertion_sort(times)[1]
+        measurement = (union_type.__name__, median, clusters)
+        measurements.append(measurement)
+        if fastest is None or median < fastest[1]:
+            fastest = measurement
+    return measurements, fastest
+
+
 def exposure_summary(clusters, patients, infected):
     counts = {}
     testing = []
@@ -141,6 +160,7 @@ def replay_month(contacts, size, infected):
     day_counts = []
     first_shared_day = None
     index = 0
+    cases = set(infected)
 
     for day in range(1, 31):
         while index < len(ordered):
@@ -151,8 +171,8 @@ def replay_month(contacts, size, infected):
             index += 1
 
         # Set, birden çok vaka aynı köke çıkarsa kökü bir kez saklar.
-        infected_roots = {clusters.root(vertex) for vertex in infected}
-        if first_shared_day is None and len(infected_roots) < len(infected):
+        infected_roots = {clusters.root(vertex) for vertex in cases}
+        if first_shared_day is None and len(infected_roots) < len(cases):
             first_shared_day = day
 
         count = 0
@@ -194,12 +214,14 @@ def write_exposure_plot(filename, day_counts):
 
 def calistir(veri, cikti):
     contacts, patients, infected = load_contacts(veri)
-    clusters = connect_all(contacts, len(patients), WeightedQuickUnion)
+    _, fastest = measure_unions(contacts, len(patients))
+    method, seconds, clusters = fastest
     count, largest, testing = exposure_summary(clusters, patients, infected)
     per_day, first_day = replay_month(contacts, len(patients), infected)
     assert per_day[-1] == len(testing)
 
     print("Temas:", len(contacts), "| Eşlenen kişi:", len(patients), "| Küme:", count)
+    print(f"En hızlı yöntem: {method} ({seconds * 1000:.2f} ms, üç ölçümün medyanı)")
     print("En büyük küme:", largest, "| Test listesindeki kişi:", len(testing))
     if first_day is None:
         print("Bu örnekte iki indeks vakanın aynı kümeye girdiği bir gün yok.")
