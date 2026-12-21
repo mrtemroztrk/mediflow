@@ -16,6 +16,7 @@ def identity(value):
 
 def selection_sort(items, key=identity):
     values = list(items)
+    # Her turda kalan en küçük değeri bulup sıralı bölümün sonuna ekleriz.
     for start in range(len(values) - 1):
         smallest = start
         for index in range(start + 1, len(values)):
@@ -34,6 +35,7 @@ def bubble_sort(items, key=identity):
             if key(values[right]) < key(values[left]):
                 values[left], values[right] = values[right], values[left]
                 swapped = True
+        # Bir tur boyunca hiçbir komşu yer değiştirmediyse liste sıralıdır.
         if not swapped:
             break
     return values
@@ -79,6 +81,7 @@ def _merge_ranges(values, start, middle, end, key):
 
 
 def _merge_sort_range(values, start, end, key):
+    # Boş veya tek elemanlı parçalar zaten sıralı. Bölme burada durur.
     if end - start < 2:
         return
     middle = (start + end) // 2
@@ -106,6 +109,7 @@ def _partition(values, start, end, pivot_index, key):
         while key(values[right]) > pivot_key:
             right -= 1
         if left >= right:
+            # Bu indeks sol parçanın sonudur. Pivotun burada olması gerekmez.
             return right
         values[left], values[right] = values[right], values[left]
         left += 1
@@ -209,6 +213,7 @@ def radix_sort(items, key=identity):
     place = 1
 
     def digit(pair):
+        # Örneğin 473 için place=10 olduğunda önce 47, sonra 7 elde ederiz.
         return (pair[0] // place) % 10
 
     # 1, 10, 100... basamaklarında aynı kararlı counting sort'u kullan.
@@ -319,6 +324,7 @@ def _binary_between(log, target, first, last):
         if value == target:
             return middle, comparisons
         comparisons += 1
+        # Liste sıralı. Ortadaki değer küçükse soldaki değerlerin hepsi de küçüktür.
         if value < target:
             first = middle + 1
         else:
@@ -343,6 +349,7 @@ def exponential_search(log, target):
     first = 1
     last = 1
     comparisons = 2
+    # Uzunluğu bilmediğimiz için 1, 2, 4, 8... konumlarına bakarak üst sınırı ararız.
     while True:
         try:
             value = log.get(last)

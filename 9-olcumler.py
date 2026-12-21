@@ -9,7 +9,7 @@ import sys
 from random import Random
 from time import perf_counter
 
-from veri_io import adim_yukle, csv_rows, lines, write_rows
+from veri_io import PROJE, adim_yukle, csv_rows, lines, terminali_hazirla, write_rows
 
 registry = adim_yukle("1-hasta-kayitlari")
 triage = adim_yukle("2-acil-triyaj")
@@ -28,6 +28,7 @@ def measure(job, *args, **kwargs):
         start = perf_counter()
         result = job(*args, **kwargs)
         times.append(perf_counter() - start)
+    # Örneğin 1, 9, 2 saniyelik üç ölçümü sıralayınca ortadaki değer 2 olur.
     median = lab.insertion_sort(times)[1]
     return median, result
 
@@ -273,6 +274,7 @@ def _sorted_bst_experiment(ordered, rows):
     try:
         skewed.search_recursive(last)
     except RecursionError:
+        # Uzun tek dal çağrı sınırını aşabilir. Aynı aramayı aşağıda döngüyle sınarız.
         status = "RecursionError"
     assert skewed.search_iterative(last).patient_id == last
     rows.append(("BST sorted insertion", "Iterative", len(ordered), "", "height in edges", skewed.height()))
@@ -281,7 +283,8 @@ def _sorted_bst_experiment(ordered, rows):
 
 def kayit_analizini_goster(measurements=None):
     if measurements is None:
-        measurements = csv_rows(".", "olcum-diger.csv")
+        # Sunumda tam veri deneyini tekrarlamadan kayıtlı ölçümleri gösteririz.
+        measurements = csv_rows(PROJE, "olcum-diger.csv")
     print("\nKayıt deneyleri")
     for row in measurements:
         experiment = row["experiment"]
@@ -369,7 +372,7 @@ def ozet_yaz(cikti, ozet):
     write_rows(f"{cikti}/ozet.csv", ("adim", "cikti", "deger"), ozet)
     for step, label, value in ozet:
         print(f"{step} {label}: {value}")
-    measurements = list(csv_rows(".", "olcum-lab.csv"))
+    measurements = list(csv_rows(PROJE, "olcum-lab.csv"))
     report_sections = (
         ("Patients by ID", "100.000 hasta kimliğini sıralama"),
         ("Lab by timestamp", "300.000 zaman damgasını sıralama"),
@@ -383,7 +386,9 @@ def ozet_yaz(cikti, ozet):
                 comparisons = f' / {row["value"]} karşılaştırma' if experiment == "Search" else ""
                 print(f'  {row["algorithm"]}: {seconds:.4f} saniye{comparisons}')
 
+
 if __name__ == "__main__":
+    terminali_hazirla()
     args = sys.argv[1:]
     if len(args) == 4 and args[0] == "lab":
         _, folder, seed, output = args

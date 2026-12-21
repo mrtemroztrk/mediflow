@@ -6,6 +6,7 @@ listeye bağlanır. Ayrı sevk zincirlerinde döngünün giriş doktoru bulunur.
 
 from veri_io import csv_rows, write_rows
 
+
 class VisitNode:
     def __init__(self, result):
         self.result = result
@@ -57,6 +58,7 @@ class Timeline:
             node.next = self.head
             self.head = node
         else:
+            # A ile B arasına eklerken önce B'yi sakla, sonra A'yı yeni düğüme bağla.
             node.next = previous.next
             previous.next = node
         node.next.previous = node
@@ -71,6 +73,7 @@ class Timeline:
             node = node.next
         if node is None:
             return None
+        # Silinen kaydın iki komşusunu birbirine bağla. Uçlarda head veya tail değişir.
         if node.previous is None:
             self.head = node.next
         else:
@@ -85,6 +88,7 @@ class Timeline:
     def reverse(self):
         node = self.head
         while node is not None:
+            # Yönleri değiştirince ilerleyebilmek için eski sonraki düğümü sakla.
             old_next = node.next
             node.next = node.previous
             node.previous = old_next
@@ -128,6 +132,7 @@ def referral_heads(folder):
 def loop_entry(head):
     slow = head
     fast = head
+    # Döngü varsa hızlı işaretçi her turda bir adım fark kapatıp yavaşa yetişir.
     while fast is not None and fast.next is not None:
         slow = slow.next
         fast = fast.next.next

@@ -14,6 +14,7 @@ class CircularQueue:
         self.slots = [None] * capacity
         self.front = 0
         self.rear = 0  # Bir sonraki eklemenin yazacağı konum.
+        # front ve rear hem boşken hem doluyken eşit olabilir. Ayrımı size yapar.
         self.size = 0
 
     def __len__(self):
@@ -52,6 +53,7 @@ class CircularDeque(CircularQueue):
     def pop(self):
         if self.size == 0:
             raise IndexError("empty deque")
+        # rear bir sonraki ekleme yeridir. Son hastaya ulaşmak için bir geri gideriz.
         self.rear = (self.rear - 1) % len(self.slots)
         item = self.slots[self.rear]
         self.slots[self.rear] = None
@@ -130,6 +132,7 @@ def simulate(arrivals, queue_type=CircularQueue, *, doctors=2, advanced=False):
                 break
             arrival_index += 1
             level = row["triage_level"]
+            # Seviyeler 1'den, liste indeksleri 0'dan başlar.
             queue = queues[level - 1]
             people_ahead = len(queue)
             event = (minute, arrival_index, row["patient_id"], level)
@@ -161,6 +164,7 @@ def simulate(arrivals, queue_type=CircularQueue, *, doctors=2, advanced=False):
                 service = (minute, doctor + 1, event_id, patient_id, original_level, level, wait)
                 services.append(service)
                 busy_until[doctor] = minute + 6
+                # Bu doktor aynı dakikada ikinci hastayı alamaz.
                 break
         minute += 1
 
@@ -189,6 +193,7 @@ def wait_stats(services):
 def nurse_rounds():
     rounds = []
     for hour in range(1, 25):
+        # 15 hem 3'e hem 5'e bölünür. Ortak turu önce sınamazsak ilk koşul onu yakalar.
         if hour % 15 == 0:
             label = "FULL ROUND"
         elif hour % 3 == 0:
