@@ -25,6 +25,7 @@ class QuickFind:
         if old_label == new_label:
             return False
 
+        # İki kişiyi birleştirince eski kümedeki herkesin etiketi değişir.
         for vertex, label in enumerate(self.labels):
             if label == old_label:
                 self.labels[vertex] = new_label
@@ -64,7 +65,7 @@ class WeightedQuickUnion:
     def root(self, vertex):
         while self.parent[vertex] != vertex:
             parent = self.parent[vertex]
-            # Bir sonraki aramada daha az adım atmak için atayı yukarı bağla.
+            # Düğümü bir üstteki düğümün ebeveynine bağlayarak yolu kısaltırız.
             self.parent[vertex] = self.parent[parent]
             vertex = self.parent[vertex]
         return vertex
@@ -89,6 +90,7 @@ UNION_TYPES = (QuickFind, QuickUnion, WeightedQuickUnion)
 
 
 def _patient_index(indices, patient_id):
+    # 11 haneli kimlikleri 0, 1, 2... diye numaralayıp kısa diziler kullanırız.
     if patient_id not in indices:
         indices[patient_id] = len(indices)
     return indices[patient_id]
@@ -139,6 +141,7 @@ def measure_unions(contacts, size):
 def exposure_summary(clusters, patients, infected):
     counts = {}
     testing = []
+    # Aynı köke ulaşanlar arada başka hastalar olsa bile birbirine bağlıdır.
     infected_roots = {clusters.root(vertex) for vertex in infected}
     for vertex, patient_id in enumerate(patients):
         root = clusters.root(vertex)
@@ -155,6 +158,7 @@ def _contact_day(contact):
 
 
 def replay_month(contacts, size, infected):
+    # Günler 1–30 arasında. Her gün için tek sayaç yeterli.
     ordered = laboratuvar.counting_sort(contacts, key=_contact_day, minimum=1, maximum=30)
     clusters = WeightedQuickUnion(size)
     day_counts = []
@@ -214,6 +218,7 @@ def write_exposure_plot(filename, day_counts):
 
 def calistir(veri, cikti):
     contacts, patients, infected = load_contacts(veri)
+    print("Üç temas yöntemi üçer kez ölçülüyor. Büyük veride bu adım biraz sürebilir.", flush=True)
     _, fastest = measure_unions(contacts, len(patients))
     method, seconds, clusters = fastest
     count, largest, testing = exposure_summary(clusters, patients, infected)

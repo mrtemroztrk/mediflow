@@ -1,9 +1,12 @@
 """Terminal menüsü. Kullanım: python calistir.py [veri] [çıktı] [seed]"""
 
-from sys import argv
+import subprocess
+import sys
+from pathlib import Path
 
-from veri_io import adim_yukle
+from veri_io import PROJE, adim_yukle, terminali_hazirla
 
+HASTA_SAYISI = 100_000
 ADIMLAR = (
     ("1-hasta-kayitlari", "Hasta kayıtları"),
     ("2-acil-triyaj", "Acil triyaj"),
@@ -15,6 +18,18 @@ ADIMLAR = (
     ("8-eczane-ve-veri", "Eczane ve veri"),
 )
 VARSAYILAN_DEGERLER = {"weight": 60, "age": 12, "height": 150}
+
+
+def veri_uret(veri, hasta_sayisi, seed):
+    """Terminal ve sunum, hocanın verdiği dosyayı aynı şekilde çalıştırır."""
+    print(f"{hasta_sayisi} hasta için veri hazırlanıyor…", flush=True)
+    # Aynı Python'u kullanırız. Klasör adında boşluk olsa da her seçenek tek parça kalır.
+    komut = [
+        sys.executable, "-E", "-X", "utf8", str(PROJE / "0-generate-data.py"),
+        "--patients", str(hasta_sayisi), "--seed", str(seed), "--out", str(veri),
+    ]
+    # Üreticinin dosya listesi Jupyter hücresinde de görünsün.
+    print(subprocess.check_output(komut, encoding="utf-8"), end="")
 
 
 def adimi_calistir(numara, veri, cikti, seed, tree=None, soru_sor=True):
@@ -60,6 +75,7 @@ def menu(veri, cikti, seed):
             if secim == "0":
                 return
             if secim == "t":
+                # 1. adımın kurduğu ağacı 3 ve 8 tekrar kullanır.
                 tree = None
                 for numara in range(1, len(ADIMLAR) + 1):
                     tree = adimi_calistir(numara, veri, cikti, seed, tree, soru_sor=False)
@@ -69,12 +85,28 @@ def menu(veri, cikti, seed):
                 print("1–8, T veya 0 seçin.")
         except EOFError:
             return
+        except FileNotFoundError as error:
+            print("Gerekli dosya bulunamadı:", error.filename)
+            print("Mevcut veriler korundu. Yeni veri için sunumun 0. adımını çalıştırabilirsiniz.")
         except (OSError, ValueError, KeyError) as error:
             print("İşlem tamamlanamadı.", error)
 
 
-if __name__ == "__main__":
-    veri = argv[1] if len(argv) > 1 else "veri"
-    cikti = argv[2] if len(argv) > 2 else veri
-    seed = int(argv[3]) if len(argv) > 3 else 2026
+def baslat():
+    terminali_hazirla()
+    args = sys.argv[1:]
+    veri = Path(args[0]) if args else PROJE / "veri"
+    cikti = Path(args[1]) if len(args) > 1 else PROJE / "cikti"
+    seed = int(args[2]) if len(args) > 2 else 2026
+
+    # İndirdiğimiz projede ham dosyalar yoktur. Var olan verileri ise yenilemeyiz.
+    if not any(veri.glob("*.csv")) and not any(veri.glob("*.txt")):
+        veri_uret(veri, HASTA_SAYISI, seed)
     menu(veri, cikti, seed)
+
+
+if __name__ == "__main__":
+    try:
+        baslat()
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        raise SystemExit(f"Başlatılamadı. Klasörleri ve seed değerini kontrol edin. {error}")

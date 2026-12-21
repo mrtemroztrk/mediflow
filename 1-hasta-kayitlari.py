@@ -23,6 +23,7 @@ def valid_id(patient_id):
 
 
 def has_allergy(mask, bit):
+    # Örneğin bit 2 için 00000100 maskesiyle yalnız üçüncü haneyi kontrol ederiz.
     return bool(mask & (1 << bit))
 
 
@@ -78,6 +79,7 @@ class PatientBST:
         self.root = None
 
     def insert_iterative(self, patient):
+        # İlk hasta kök olur. Sonrakiler küçükse sola, büyükse sağa gider.
         if self.root is None:
             self.root = BSTNode(patient)
             return True
@@ -90,6 +92,7 @@ class PatientBST:
                 if node.left is None:
                     node.left = BSTNode(patient)
                     return True
+                # Sol dal doluysa aynı karşılaştırmayı bir alt düğümde yap.
                 node = node.left
             else:
                 if node.right is None:
@@ -114,6 +117,7 @@ class PatientBST:
         return node, inserted
 
     def search_iterative(self, patient_id):
+        # Her kimlik 11 rakamlı. Bu yüzden metin karşılaştırması da sayı sırasını verir.
         node = self.root
         while node is not None:
             if patient_id == node.patient.patient_id:
@@ -128,6 +132,7 @@ class PatientBST:
         return self._search_at(self.root, patient_id)
 
     def _search_at(self, node, patient_id):
+        # Boş dala ulaştıysak aranan kimliğin gidebileceği başka yer kalmadı.
         if node is None:
             return None
         if patient_id == node.patient.patient_id:
@@ -254,6 +259,7 @@ def duplicate_pairs(ids, limit=5000):
     sample = ids[:limit]
     pairs = []
     for left in range(len(sample)):
+        # Bir sonraki satırdan başlayınca her çifti yalnız bir kez inceleriz.
         for right in range(left + 1, len(sample)):
             if sample[left] == sample[right]:
                 pairs.append((left, right))
@@ -261,6 +267,7 @@ def duplicate_pairs(ids, limit=5000):
 
 
 def duplicate_rows(ids):
+    # Aynı kimlik üç kez geçerse ilkini saklarız. Kalan iki satır tekrardır.
     seen = ChainedHashSet(len(ids))
     repeats = []
     for index, patient_id in enumerate(ids):
@@ -274,6 +281,7 @@ def build_registry(rows):
     rejected = []
     typos = []
     names_by_id = {}
+    # CSV'nin ilk satırı sütun adlarıdır. Hataları dosyadaki satır numarasıyla veririz.
     for line_number, row in enumerate(rows, start=2):
         patient_id = row["patient_id"]
         if not valid_id(patient_id):
