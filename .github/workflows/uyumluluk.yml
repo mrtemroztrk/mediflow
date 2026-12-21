@@ -35,3 +35,16 @@ jobs:
         run: python -m pip install nbconvert ipykernel
       - name: Sunumu ilk hücreden son hücreye kadar çalıştır
         run: python -m nbconvert --to notebook --execute --ExecutePreprocessor.timeout=300 --output deneme.ipynb Sunum.ipynb
+      - name: Dalın hasta ve laboratuvar sayılarını doğrula
+        shell: python
+        run: |
+          import csv
+          import os
+
+          hasta = 2000 if os.environ["GITHUB_REF_NAME"] == "hasta-2000" else 100000
+          with open("cikti/ozet.csv", encoding="utf-8", newline="") as dosya:
+              ozet = {satir["adim"]: int(satir["deger"]) for satir in csv.DictReader(dosya)}
+
+          # Üretici her hasta için üç laboratuvar sonucu ekler.
+          assert ozet["1"] == hasta, ozet
+          assert ozet["5"] == 3 * hasta, ozet
