@@ -21,7 +21,7 @@ Windows'ta `py` bulunamazsa `python --version` ile sürümü kontrol edip `pytho
 
 ## Sunumu çalıştırma
 
-Jupyter veya VS Code kullanıyorsanız proje klasöründen [Sunum.ipynb](Sunum.ipynb) dosyasını açın. Python 3.10 veya üstü bir çekirdek seçin ve **Run All** ile başlayın. İlk hücre örnek veri dosyalarını **yeniden yazar**. Son hücre `cikti/ozet.csv` dosyasını oluşturur.
+Jupyter veya VS Code kullanıyorsanız proje klasöründen [Sunum.ipynb](Sunum.ipynb) dosyasını açın. Python 3.10 veya üstü bir çekirdek seçin ve **Run All** ile başlayın. 0. adımda `hasta_sayisi` ile başlayan hücre örnek veri dosyalarını **yeniden yazar**. 9. adımın sonunda `cikti/ozet.csv` oluşur.
 
 Jupyter kurulu değilse aşağıdaki komutlar onu sadece proje için kurar. Sonraki açılışlarda son komut yeterli.
 
@@ -41,7 +41,9 @@ python3 -m venv .venv
 .venv/bin/python -m jupyterlab Sunum.ipynb
 ```
 
-Her bölümde önce girdiye bakın, kodu çalıştırın ve **Ne anladık?** kısmını okuyun. **Olası soru ve cevaplar** bölümünü açabilirsiniz. Algoritma numaralı dosyanın üst kısmında, girdi ve çıktı işlemleri sondaki `calistir()` fonksiyonundadır. Takım için farklı bir seed verildiyse ilk hücrede değiştirin.
+Sunumun başındaki bağlantılarla bölümler arasında geçebilirsiniz. **Canlı çalışma** bu çalıştırmanın sonuçlarını, **kayıtlı deney** rapordaki tam veri ölçümlerini gösterir. **Tüm çıktıyı göster** ile ayrıntıları, **Olası soru ve cevaplar** ile açıklamaları açın. Takımınıza farklı bir seed verildiyse 0. adımda değiştirin.
+
+Prova için 3. adımda kiloyu 60'tan 65'e çıkarın ve formülün sonucunu tahmin edin. 5. adımda arama hedefini 70'ten 10'a değiştirin. İlgili hücreleri yeniden çalıştırın. Algoritma koduna geçmek için bölümün başındaki **Kodu aç** bağlantısını kullanın.
 
 ## Dosya sırası
 
