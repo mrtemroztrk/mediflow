@@ -31,6 +31,7 @@ def kruskal(buildings, edges):
         # Aynı kümenin iki ucunu birleştirmek döngü oluşturur. union bu durumda False verir.
         if components.union(indices[left], indices[right]):
             chosen.append(edge)
+            # Her kabul iki kümeyi birleştirir. n binada n-1 hatla tek küme kalır.
             if len(chosen) == len(buildings) - 1:
                 break
     if buildings and len(chosen) != len(buildings) - 1:
@@ -45,6 +46,7 @@ def route_matrix(buildings, edges):
         row, column = indices[left], indices[right]
         current = matrix[row][column]
         if current == 0 or cost < current:
+            # Kablo iki yönlü. A'dan B'ye ve B'den A'ya aynı maliyeti yazıyoruz.
             matrix[row][column] = cost
             matrix[column][row] = cost
     return matrix
@@ -57,6 +59,7 @@ def prim(buildings, matrix, start="Data Center"):
 
     indices = {name: index for index, name in enumerate(buildings)}
     infinity = float("inf")
+    # İlk bina ücretsiz başlar. Diğerleri için henüz bir bağlantı bulmadık.
     best_cost = [infinity] * size
     best_cost[indices[start]] = 0
     previous = [-1] * size
@@ -153,6 +156,7 @@ def org_levels(root):
 def headcount(manager):
     count = 0
     for child in manager.children:
+        # 1 doğrudan bağlı kişiyi, özyinelemeli çağrı da onun ekibini sayar.
         count += 1 + headcount(child)
     return count
 

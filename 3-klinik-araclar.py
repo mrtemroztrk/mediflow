@@ -16,6 +16,7 @@ class FormulaError(ValueError):
 
 
 def check_parentheses(expression):
+    # Açılışların yerini saklarız. Her kapanış en son açılanı eşler.
     opened = []
     for position, character in enumerate(expression, start=1):
         if character == "(":
@@ -56,6 +57,7 @@ def to_postfix(expression):
     check_parentheses(expression)
     output = []
     operators = []
+    # Başlangıçta ve her işlem işaretinden sonra sayı, değişken veya '(' bekleriz.
     needs_operand = True
 
     for token, position in _tokens(expression):
@@ -117,6 +119,7 @@ def evaluate_postfix(tokens, variables, *, trace=None):
                 value = left / right
         values.append(value)
         if trace is not None:
+            # Kopya almazsak bütün adımlarda yığının son hali görünür.
             trace.append((token, values[:]))
     if len(values) != 1:
         raise ValueError("postfix ifade tek bir değer üretmeli")
@@ -124,6 +127,7 @@ def evaluate_postfix(tokens, variables, *, trace=None):
 
 
 class UndoHistory:
+    # Kimlik ağacın sırasını belirlediği için bu alanı yerinde değiştirmiyoruz.
     EDITABLE = ("first_name", "last_name", "birth_year", "blood_type", "allergy_mask")
 
     def __init__(self, registry):
@@ -150,6 +154,7 @@ class UndoHistory:
     def undo(self):
         if not self.changes:
             return None
+        # Son değişikliğin eski değerini doğrudan aynı hasta nesnesine geri yaz.
         patient, field, old_value = self.changes.pop()
         setattr(patient, field, old_value)
         return patient.patient_id, field, old_value
@@ -177,6 +182,7 @@ class MinStack:
         if self.top is None:
             raise IndexError("empty min stack")
         value = self.top.value
+        # Önceki düğüm kendi minimumunu sakladığı için yığını yeniden taramayız.
         self.top = self.top.previous
         return value
 

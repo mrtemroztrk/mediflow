@@ -24,6 +24,7 @@ def load_pharmacy(folder):
 
         row = patient_index[patient]
         column = drug_index[prescription["drug_code"]]
+        # Aynı hastaya aynı ilaç tekrar yazılırsa dozları aynı hücrede toplarız.
         dense[row][column] += int(prescription["doses_per_day"])
 
     # COO gösterimi yalnız dolu hücreleri (satır, sütun, değer) olarak saklar.
@@ -50,6 +51,7 @@ def daily_costs(matrix, drug_costs):
         raise ValueError("İlaç fiyatı sayısı matrisin sütun sayısıyla eşleşmeli.")
     totals = []
     for row in matrix:
+        # Bir satır tek hastaya ait. Her ilacın dozunu kendi birim fiyatıyla çarparız.
         total = 0
         for doses, price in zip(row, drug_costs):
             total += doses * price
@@ -120,6 +122,7 @@ def dose_coincidences(row, intervals):
     pairs = []
     common_period = 1
     for position, first in enumerate(active):
+        # Örneğin 6 ve 8 saatlik iki aralık 24 saatte bir yeniden çakışır.
         common_period = lcm(common_period, intervals[first])
         for second in active[position + 1:]:
             period = lcm(intervals[first], intervals[second])
@@ -153,6 +156,7 @@ def intersection_two_pointers(first, second):
     while left < len(first) and right < len(second):
         left_id = first[left]
         right_id = second[right]
+        # Listeler sıralı. Küçük kimlik diğer listenin kalanında bulunamaz.
         if left_id < right_id:
             left += 1
         elif right_id < left_id:

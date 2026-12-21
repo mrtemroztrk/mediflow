@@ -1,0 +1,37 @@
+name: MediFlow uyumluluk
+
+on:
+  push:
+    branches: [main, hasta-2000, hasta-100000]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - sistem: ubuntu-latest
+            python: "3.10"
+          - sistem: macos-latest
+            python: "3.12"
+          - sistem: windows-latest
+            python: "3.13"
+    runs-on: ${{ matrix.sistem }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Algoritmaları ve ilk açılışı dene
+        run: python -m unittest discover -v
+      - name: Sunum için Jupyter kur
+        run: python -m pip install nbconvert ipykernel
+      - name: Sunumu ilk hücreden son hücreye kadar çalıştır
+        run: python -m nbconvert --to notebook --execute --ExecutePreprocessor.timeout=300 --output deneme.ipynb Sunum.ipynb
